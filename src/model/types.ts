@@ -8,6 +8,8 @@ export interface Edition {
 }
 
 export interface Team {
+  /** Справочное название рейтинга доступно при импорте из API. */
+  ratingName?: string;
   id: string;
   name: string;
 }

@@ -2,7 +2,7 @@ import { sizeDiagramStage } from './zoom';
 import { diagramDimensions } from './geometry';
 import { scalePoint } from 'd3-scale';
 import { linkHorizontal } from 'd3-shape';
-import type { DiagramData, HistoryIndex } from '../history';
+import { teamNames, type DiagramData, type HistoryIndex } from '../history';
 import { createPlayerColors, getSelectionHistories, getSelectionRelations, isRosterParticipation, type Selection } from '../history/selection';
 
 const namespace = 'http://www.w3.org/2000/svg';
@@ -59,11 +59,12 @@ export function renderDiagram(host: HTMLElement, data: DiagramData, index: Histo
       const additional = !selected && relation?.additional;
       const roster = isRosterParticipation(index, selection, participation.id);
       const hasInfo = selected || related;
-      const group = svgElement('g', { transform: `translate(${point.x},${point.y - 16})`, role: 'button', tabindex: -1, 'aria-pressed': String(selected), 'aria-label': `${edition.year}, место ${participation.place}, ${participation.displayName}${sameTeam ? ', та же команда, что и выбранная' : ''}${additional ? ', связь через другие составы' : ''}`, class: `team-node${selected ? ' selected' : ''}${related ? ' highlighted' : ''}${sameTeam ? ' same-team' : ''}${additional ? ' additional' : ''}`, 'data-participation-id': participation.id });
+      const { label } = teamNames(index, participation);
+      const group = svgElement('g', { transform: `translate(${point.x},${point.y - 16})`, role: 'button', tabindex: -1, 'aria-pressed': String(selected), 'aria-label': `${edition.year}, место ${participation.place}, ${label}${sameTeam ? ', та же команда, что и выбранная' : ''}${additional ? ', связь через другие составы' : ''}`, class: `team-node${selected ? ' selected' : ''}${related ? ' highlighted' : ''}${sameTeam ? ' same-team' : ''}${additional ? ' additional' : ''}`, 'data-participation-id': participation.id });
       group.append(svgElement('rect', { width: 200, height: 32, rx: 3 }));
-      const title = svgElement('title'); title.textContent = `${participation.place} · ${participation.displayName}`; group.append(title);
+      const title = svgElement('title'); title.textContent = `${participation.place} · ${label}`; group.append(title);
       const foreign = svgElement('foreignObject', { x: 8, y: 0, width: hasInfo ? 158 : 184, height: 32 });
-      const text = document.createElement('div'); text.className = 'team-label'; text.textContent = participation.displayName; foreign.append(text); group.append(foreign);
+      const text = document.createElement('div'); text.className = 'team-label'; text.textContent = label; foreign.append(text); group.append(foreign);
       group.addEventListener('click', () => onSelect(participation.id));
       group.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onSelect(participation.id); } });
       svg.append(group);
@@ -76,7 +77,7 @@ export function renderDiagram(host: HTMLElement, data: DiagramData, index: Histo
         button.dataset.relatedParticipationId = participation.id;
         const infoLabel = roster ? (selected ? 'Выбранный состав' : 'Состав команды')
           : selection.allRosters ? 'Связь с составами выбранной команды' : 'Связь с выбранным составом';
-        button.setAttribute('aria-label', `${infoLabel}: ${participation.displayName}, ${edition.year}`);
+        button.setAttribute('aria-label', `${infoLabel}: ${label}, ${edition.year}`);
         button.setAttribute('aria-expanded', 'false');
         button.setAttribute('aria-controls', 'team-info-card');
         const icon = svgElement('svg', {

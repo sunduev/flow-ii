@@ -140,3 +140,9 @@ export function getDiagramData(index: HistoryIndex, graph: HistoryGraph, range?:
     backgroundLinks: graph.backgroundLinks.filter(isVisible),
   };
 }
+
+/** В XLSX есть только название конкретного участия. */
+export function teamNames(index: HistoryIndex, participation: Participation) {
+  const label = index.teamById.get(participation.teamId)?.ratingName || participation.displayName;
+  return { label, tournamentName: label === participation.displayName ? null : participation.displayName };
+}

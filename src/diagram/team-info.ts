@@ -1,4 +1,4 @@
-import type { HistoryIndex } from '../history';
+import { teamNames, type HistoryIndex } from '../history';
 import { createPlayerColors, getSelectionPlayerIds, getTeamInfoPlayerIds, isRosterParticipation, playerLabel, type Selection } from '../history/selection';
 import { createFrameUpdate, shouldCloseOnOutsideClick, shouldCloseOnResize, shouldCloseOnScroll } from './team-info-events';
 import { teamInfoPosition, teamInfoSize } from './team-info-position';
@@ -77,7 +77,8 @@ export function createTeamInfo(host: HTMLElement, index: HistoryIndex, getSelect
     header.className = 'team-info-header';
     const heading = document.createElement('h3');
     heading.id = 'team-info-heading';
-    heading.textContent = `${participation.displayName} · ${index.editionById.get(participation.editionId)!.year}`;
+    const { label, tournamentName } = teamNames(index, participation);
+    heading.textContent = `${label} · ${index.editionById.get(participation.editionId)!.year}`;
     const close = document.createElement('button');
     close.type = 'button';
     close.className = 'team-info-close';
@@ -90,7 +91,8 @@ export function createTeamInfo(host: HTMLElement, index: HistoryIndex, getSelect
     place.textContent = `Место: ${String(participation.place).replace('.', ',')}`;
     const caption = document.createElement('p');
     caption.className = 'team-info-caption';
-    caption.textContent = selection.allRosters ? `Из составов «${active.displayName}»:` : `Из выбранного состава «${active.displayName} · ${index.editionById.get(active.editionId)!.year}»:`;
+    const activeName = teamNames(index, active).label;
+    caption.textContent = selection.allRosters ? `Из составов «${activeName}»:` : `Из выбранного состава «${activeName} · ${index.editionById.get(active.editionId)!.year}»:`;
     const list = document.createElement('ul');
     function choose(playerId: string): void {
       // Перерисовка заменяет SVG: найдём новую кнопку того же участия.
@@ -140,7 +142,16 @@ export function createTeamInfo(host: HTMLElement, index: HistoryIndex, getSelect
       item.append(profile);
       list.append(item);
     }
-    card.replaceChildren(header, place, ...(roster ? [] : [caption]), list);
+    card.replaceChildren(header);
+    if (tournamentName) {
+      const alias = document.createElement('p');
+      alias.className = 'team-info-caption';
+      alias.textContent = `На турнире: ${tournamentName}`;
+      card.append(alias);
+    }
+    card.append(place);
+    if (!roster) card.append(caption);
+    card.append(list);
     card.hidden = false;
     opener = button;
     position();
